@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production</title>
+<style>
+  :root {
+    color-scheme: light;
+    --primary: #3466F6;
+    --primary-dark: #2451d6;
+    --secondary: #16A5A5;
+    --accent: #F97316;
+    --success: #15803d;
+    --error: #EF4444;
+    --ink: #111827;
+    --label: #374151;
+    --muted: #4b5563;
+    --line: #d1d5db;
+    --card: #ffffff;
+    --page: #e7eef8;
+    --blue-50: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14px/1.45 "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+  }
+  main { margin: 0 auto; padding: 0 16px 40px; max-width: 1100px; }
+  .appbar {
+    background: var(--primary);
+    color: #fff;
+    margin: 0 -16px 16px;
+    padding: 16px 20px 14px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; color: #fff; }
+  h2 { font-size: 16px; margin: 0; color: var(--ink); }
+  h3 { font-size: 14px; margin: 16px 0 8px; grid-column: 1 / -1; color: var(--ink); }
+  .sub { margin: 0; color: rgba(255,255,255,.88); word-break: break-all; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, .08);
+    padding: 14px 16px;
+    margin: 0 0 12px;
+  }
+  .filebar { position: sticky; top: 0; z-index: 5; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--label); }
+  input[type="text"], input[type="number"], input[type="date"], textarea, select.field {
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 10px;
+    border: 1px solid #9ca3af;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 400;
+    color: var(--ink);
+    background: #fff;
+  }
+  input:focus, textarea:focus, .editor:focus {
+    outline: 2px solid var(--primary);
+    border-color: var(--primary);
+  }
+  textarea { min-height: 88px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: end; }
+  .row input[type="text"] { flex: 1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  button {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: var(--primary-dark); }
+  button.quiet {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid #9ca3af;
+  }
+  button.quiet:hover { background: var(--blue-50); }
+  button.warn { background: var(--error); }
+  button.warn:hover { background: #dc2626; }
+  #saveBtn.dirty, .save-tab.dirty { background: var(--error); color: #fff; }
+  #saveBtn.dirty:hover, .save-tab.dirty:hover { background: #dc2626; }
+  button.small { padding: 4px 8px; font-size: 13px; }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 12px;
+    padding: 4px;
+    background: #e5e7eb;
+    border-radius: 8px;
+  }
+  .tabs button {
+    background: transparent;
+    color: var(--label);
+    box-shadow: none;
+  }
+  .tabs button:hover { background: rgba(255,255,255,.7); }
+  .tabs button.on {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .12);
+  }
+  #status { min-height: 1.2em; margin: 8px 0 0; font-weight: 600; }
+  .bad { color: var(--error); }
+  .ok { color: var(--success); }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 8px;
+    background: #f3f4f6;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .tools button {
+    margin: 0;
+    padding: 5px 8px;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid #9ca3af;
+    font-weight: 600;
+  }
+  .tools button:hover { background: var(--blue-50); }
+  .tools select, .tools input[type="color"] {
+    padding: 4px 6px;
+    border: 1px solid #9ca3af;
+    border-radius: 6px;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+  }
+  .tools input[type="color"] { width: 36px; height: 28px; padding: 0; }
+  .editor {
+    min-height: 140px;
+    border: 1px solid #9ca3af;
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #fff;
+    color: var(--ink);
+    overflow: auto;
+  }
+  .editor p { margin: 0 0 8px; }
+  .editor ul, .editor ol { margin: 8px 0 8px 22px; }
+  .card, .prop {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--secondary);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 0 0 8px;
+    background: #fff;
+  }
+  .card .top, .prop .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .preview { margin-top: 6px; color: var(--ink); }
+  .muted { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .split { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  #workspace { border-top: 4px solid var(--secondary); }
+  details.locations {
+    margin-top: 8px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  details.locations summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  details.locations label { display: block; margin-top: 8px; }
+  details.locations input { width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <header class="appbar">
+    <h1>Production</h1>
+    <p class="sub" id="db">Waiting for Word.</p>
+  </header>
+  <section class="filebar">
+    <div class="row">
+      <label style="flex:1">File number
+        <input id="fileNo" type="text" list="fileList" placeholder="304005" autocomplete="off">
+      </label>
+      <button id="loadBtn" type="button">Load</button>
+      <button id="saveBtn" type="button" hidden>Save file</button>
+    </div>
+    <datalist id="fileList"></datalist>
+    <p id="status"></p>
+    <details class="locations" id="locations">
+      <summary>File locations</summary>
+      <p class="muted" id="locState"></p>
+      <label>Page
+        <input id="pagePath" type="text" spellcheck="false" autocomplete="off">
+      </label>
+      <label>Database
+        <input id="dbPath" type="text" spellcheck="false" autocomplete="off">
+      </label>
+      <div class="row">
+        <button id="browsePage" type="button" class="quiet">Browse page</button>
+        <button id="browseDb" type="button" class="quiet">Browse database</button>
+        <button id="useNetwork" type="button" class="quiet">Use network location</button>
+        <button id="useLocal" type="button" class="quiet">Use files on this computer</button>
+        <button id="applyPaths" type="button">Apply</button>
+      </div>
+    </details>
+  </section>
+  <section id="workspace" hidden>
+    <div class="grid" style="margin-bottom:12px">
+      <label>Description <input id="description" type="text" data-key="description"></label>
+      <label>Status <input id="statusField" type="text" data-key="status"></label>
+    </div>
+    <p class="muted" id="counts"></p>
+    <div class="tabs" id="tabs"></div>
+    <div id="panels"></div>
+  </section>
+</main>
+<div id="cardForm" hidden>
+  <h3 id="cardTitle">Card</h3>
+  <div class="tools"></div>
+  <div id="cardEditor" class="editor" contenteditable="true"></div>
+  <div class="row" style="margin-top:8px">
+    <button id="cardSave" type="button">Save card</button>
+    <button id="cardCancel" type="button" class="quiet">Cancel</button>
+  </div>
+</div>
+<script>
+(function () {
+  var host = window.chrome && window.chrome.webview;
+  var wait = null;
+  var model = null;
+  var activeTab = "transactional";
+  var savedRange = null;
+
+  var GROUPS = [
+    { id: "transactional", label: "Transaction", fields: [
+      { key: "stateAbbreviation", label: "State abbreviation" },
+      { key: "clientReference", label: "Client reference" },
+      { key: "transactionType", label: "Transaction type" },
+      { key: "effectiveDate", label: "Effective date", type: "date" },
+      { key: "commitRevNo", label: "Commit rev no." },
+      { key: "workShare", label: "Work share" },
+      { key: "ownerLiability", label: "Owner liability" },
+      { key: "loanLiability", label: "Loan liability" },
+      { key: "interest", label: "Interest" },
+      { key: "taxYear", label: "Tax year" },
+      { key: "ownerDateOfPolicy", label: "Owner date of policy", type: "date" },
+      { key: "ownerPolicyNo", label: "Owner policy no." },
+      { key: "loanAmount", label: "Loan amount" },
+      { key: "ezjacketsCode", label: "EzJackets code" },
+      { key: "loanDateOfPolicy", label: "Loan date of policy", type: "date" },
+      { key: "loanPolicyNo", label: "Loan policy no." }
+    ]},
+    { id: "survey", label: "Survey", fields: [
+      { key: "surveyorName", label: "Surveyor name" },
+      { key: "surveyDate", label: "Survey date", type: "date" },
+      { key: "lastRevisedDate", label: "Last revised date", type: "date" },
+      { key: "designation", label: "Designation" }
+    ]},
+    { id: "parties", label: "Parties", fields: [
+      { key: "vestedOwner", label: "Vested owner" },
+      { key: "purchaser", label: "Purchaser" },
+      { key: "vestingDeed", label: "Vesting deed" },
+      { key: "transferringDeed", label: "Transferring deed" },
+      { key: "derivationClause", label: "Derivation clause", type: "textarea" },
+      { heading: "Lender and financing" },
+      { key: "lenderName", label: "Lender name" },
+      { key: "lenderDesignation", label: "Lender designation" },
+      { key: "lenderAssigns", label: "Lender assigns" },
+      { key: "trustee", label: "Trustee" },
+      { key: "insuredMortgage", label: "Insured mortgage" },
+      { key: "subordinateItem1", label: "Subordinate item 1" },
+      { key: "subordinateItem2", label: "Subordinate item 2" },
+      { key: "subordinateItem3", label: "Subordinate item 3" },
+      { key: "subordinateItem4", label: "Subordinate item 4" }
+    ]},
+    { id: "property", label: "Property", special: "property" },
+    { id: "requirements", label: "Requirements", special: "cards", kind: "req", title: "Title requirements" },
+    { id: "exceptions", label: "Exceptions", special: "cards", kind: "exc", title: "Title exceptions" },
+    { id: "hyperlinks", label: "Hyperlinks", special: "hyperlinks" }
+  ];
+
+  var PROP_FIELDS = [
+    { key: "addressNumber", label: "Number" },
+    { key: "addressStreet", label: "Street" },
+    { key: "addressCity", label: "City" },
+    { key: "addressState", label: "State" },
+    { key: "addressZip", label: "ZIP" },
+    { key: "propertyType", label: "Property type" },
+    { key: "propertyId", label: "Property ID" },
+    { key: "taxPin", label: "Tax PIN" },
+    { key: "block", label: "Block" },
+    { key: "lot", label: "Lot" },
+    { key: "subdivision", label: "Subdivision" },
+    { key: "squareFootage", label: "Square footage" },
+    { key: "yearBuilt", label: "Year built" },
+    { key: "legalDescription", label: "Property legal description", type: "textarea" }
+  ];
+
+  function toolbarHtml() {
+    return '<button type="button" data-cmd="bold"><b>B</b></button>' +
+      '<button type="button" data-cmd="italic"><i>I</i></button>' +
+      '<button type="button" data-cmd="underline"><u>U</u></button>' +
+      '<select data-cmd="fontName">' +
+        '<option value="Segoe UI">Segoe UI</option>' +
+        '<option value="Arial">Arial</option>' +
+        '<option value="Georgia">Georgia</option>' +
+        '<option value="Times New Roman">Times New Roman</option>' +
+        '<option value="Courier New">Courier New</option>' +
+      '</select>' +
+      '<select data-cmd="fontSize">' +
+        '<option value="2">Small</option>' +
+        '<option value="3" selected>Normal</option>' +
+        '<option value="4">Large</option>' +
+        '<option value="5">Larger</option>' +
+        '<option value="6">Huge</option>' +
+      '</select>' +
+      '<label>Color <input data-cmd="foreColor" type="color" value="#1a1d21"></label>' +
+      '<label>Highlight <input data-cmd="hiliteColor" type="color" value="#fff3a3"></label>' +
+      '<button type="button" data-cmd="insertUnorderedList">Bullets</button>' +
+      '<button type="button" data-cmd="insertOrderedList">Numbered</button>' +
+      '<button type="button" data-cmd="indent">Indent</button>' +
+      '<button type="button" data-cmd="outdent">Outdent</button>' +
+      '<button type="button" data-cmd="createLink">Link</button>';
+  }
+
+  function fieldHtml(field) {
+    if (field.heading) return "<h3>" + field.heading + "</h3>";
+    var type = field.type || "text";
+    if (type === "textarea") {
+      return '<label>' + field.label + '<textarea data-key="' + field.key + '"></textarea></label>';
+    }
+    return '<label>' + field.label + '<input data-key="' + field.key + '" type="' + type + '"></label>';
+  }
+
+  function buildChrome() {
+    var tabs = document.getElementById("tabs");
+    var panels = document.getElementById("panels");
+    GROUPS.forEach(function (group) {
+      var tab = document.createElement("button");
+      tab.type = "button";
+      tab.textContent = group.label;
+      tab.dataset.tab = group.id;
+      tab.addEventListener("click", function () { showTab(group.id); });
+      tabs.appendChild(tab);
+
+      var panel = document.createElement("div");
+      panel.className = "panel";
+      panel.dataset.panel = group.id;
+      panel.hidden = true;
+      if (group.fields) {
+        panel.innerHTML = '<div class="grid">' + group.fields.map(fieldHtml).join("") + "</div>";
+      } else if (group.special === "property") {
+        panel.innerHTML =
+          '<div class="split"><h2>Properties</h2><button type="button" id="addProp">Add property</button></div>' +
+          '<div id="propList"></div>' +
+          '<div id="propForm" hidden><h3 id="propTitle">Property</h3><div class="grid">' +
+            PROP_FIELDS.map(fieldHtml).join("") +
+          '</div><div class="row" style="margin-top:8px">' +
+            '<button type="button" id="propSave">Save property</button>' +
+            '<button type="button" id="propCancel" class="quiet">Cancel</button></div></div>' +
+          '<h3>Legal description</h3><div class="tools">' + toolbarHtml() + '</div>' +
+          '<div id="legalEditor" class="editor" contenteditable="true"></div>';
+      } else if (group.special === "cards") {
+        panel.innerHTML =
+          '<div class="split"><h2>' + group.title + '</h2>' +
+          '<button type="button" data-add-card="' + group.kind + '">Add</button></div>' +
+          '<div id="list-' + group.kind + '"></div>' +
+          '<div id="card-host-' + group.kind + '"></div>';
+      } else if (group.special === "hyperlinks") {
+        panel.innerHTML =
+          '<h2>Hyperlinks</h2><p class="muted">Links stay clickable after a save.</p>' +
+          '<div class="tools">' + toolbarHtml() + '</div>' +
+          '<div id="linkEditor" class="editor" contenteditable="true"></div>';
+      }
+      var bar = document.createElement("div");
+      bar.className = "actions";
+      var save = document.createElement("button");
+      save.type = "button";
+      save.className = "save-tab";
+      save.textContent = "Save";
+      bar.appendChild(save);
+      panel.appendChild(bar);
+      panels.appendChild(panel);
+    });
+    document.querySelector('#cardForm .tools').innerHTML = toolbarHtml();
+    showTab("transactional");
+  }
+
+  function showTab(id) {
+    activeTab = id;
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (button) {
+      button.className = button.dataset.tab === id ? "on" : "";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".panel"), function (panel) {
+      panel.hidden = panel.dataset.panel !== id;
+    });
+  }
+
+  function setStatus(text, bad) {
+    var el = document.getElementById("status");
+    el.textContent = text || "";
+    el.className = bad ? "bad" : "ok";
+  }
+
+  function ask(body) {
+    return new Promise(function (resolve, reject) {
+      if (!host) { reject(new Error("Open this page from the Word document.")); return; }
+      if (wait) { reject(new Error("Please wait for the current request to finish.")); return; }
+      wait = resolve;
+      host.postMessage(JSON.stringify(body));
+    });
+  }
+
+  function esc(text) {
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function marksHtml(text, marks) {
+    var html = esc(text);
+    (marks || []).forEach(function (mark) {
+      if (mark.type === "bold") html = "<b>" + html + "</b>";
+      else if (mark.type === "italic") html = "<i>" + html + "</i>";
+      else if (mark.type === "underline") html = "<u>" + html + "</u>";
+      else if (mark.type === "strike") html = "<s>" + html + "</s>";
+      else if (mark.type === "link" && mark.attrs && mark.attrs.href) {
+        html = '<a href="' + esc(mark.attrs.href) + '">' + html + "</a>";
+      } else if (mark.type === "textStyle" && mark.attrs) {
+        var style = "";
+        if (mark.attrs.color) style += "color:" + mark.attrs.color + ";";
+        if (mark.attrs.fontFamily) style += "font-family:" + mark.attrs.fontFamily + ";";
+        if (style) html = '<span style="' + style + '">' + html + "</span>";
+      }
+    });
+    return html;
+  }
+
+  function nodeHtml(node) {
+    if (!node) return "";
+    if (node.type === "text") return marksHtml(node.text || "", node.marks);
+    if (node.type === "hardBreak") return "<br>";
+    var inner = (node.content || []).map(nodeHtml).join("");
+    if (node.type === "paragraph") return "<p>" + (inner || "<br>") + "</p>";
+    if (node.type === "heading") return "<p>" + inner + "</p>";
+    if (node.type === "bulletList") return "<ul>" + inner + "</ul>";
+    if (node.type === "orderedList") return "<ol>" + inner + "</ol>";
+    if (node.type === "listItem") return "<li>" + inner + "</li>";
+    if (node.type === "doc") return inner;
+    return inner;
+  }
+
+  function toEditorHtml(raw) {
+    var text = raw == null ? "" : String(raw);
+    var trimmed = text.trim();
+    if (!trimmed) return "";
+    if (trimmed.charAt(0) !== "{") return text;
+    try {
+      var doc = JSON.parse(trimmed);
+      if (doc && doc.type === "doc") return nodeHtml(doc);
+    } catch (err) { /* keep the stored text */ }
+    return text;
+  }
+
+  function fillFiles(files) {
+    var list = document.getElementById("fileList");
+    list.innerHTML = "";
+    (files || []).forEach(function (file) {
+      var option = document.createElement("option");
+      option.value = file.fileNo;
+      option.label = file.fileNo + (file.description ? " — " + file.description : "");
+      list.appendChild(option);
+    });
+  }
+
+  function setKey(key, value) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-key='" + key + "']"), function (el) {
+      if (el.closest("#propForm")) return;
+      el.value = value == null ? "" : value;
+    });
+  }
+
+  function fillTransaction(tx) {
+    ["description", "status"].concat(GROUPS.reduce(function (keys, group) {
+      (group.fields || []).forEach(function (field) { if (field.key) keys.push(field.key); });
+      return keys;
+    }, [])).forEach(function (key) { setKey(key, tx[key] || ""); });
+    document.getElementById("description").value = tx.description || "";
+    document.getElementById("statusField").value = tx.status || "";
+    document.getElementById("legalEditor").innerHTML = toEditorHtml(tx.legalDescription);
+    document.getElementById("linkEditor").innerHTML = toEditorHtml(tx.hyperlinks);
+  }
+
+  function drawProperties() {
+    var list = document.getElementById("propList");
+    list.innerHTML = "";
+    var rows = (model && model.properties) || [];
+    if (!rows.length) {
+      list.innerHTML = '<p class="muted">No properties for this file.</p>';
+      return;
+    }
+    rows.forEach(function (prop) {
+      var box = document.createElement("div");
+      box.className = "prop";
+      var line = [prop.addressNumber, prop.addressStreet].filter(Boolean).join(" ");
+      var city = [prop.addressCity, prop.addressState, prop.addressZip].filter(Boolean).join(" ");
+      box.innerHTML = '<div class="top"><div><strong></strong><div class="muted"></div></div><div></div></div>';
+      box.querySelector("strong").textContent = line || ("Property " + prop.id);
+      box.querySelector(".muted").textContent = [city, prop.propertyType].filter(Boolean).join(" · ");
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "quiet small";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", function () { openProperty(prop); });
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "warn small";
+      del.textContent = "Delete";
+      del.addEventListener("click", function () { removeProperty(prop.id); });
+      var actions = box.querySelector(".top > div:last-child");
+      actions.appendChild(edit);
+      actions.appendChild(document.createTextNode(" "));
+      actions.appendChild(del);
+      list.appendChild(box);
+    });
+  }
+
+  function drawCards(kind) {
+    var list = document.getElementById("list-" + kind);
+    var key = kind === "req" ? "requirements" : "exceptions";
+    var rows = (model && model[key]) || [];
+    list.innerHTML = "";
+    if (!rows.length) {
+      list.innerHTML = '<p class="muted">None yet.</p>';
+      return;
+    }
+    rows.forEach(function (card, index) {
+      var box = document.createElement("div");
+      box.className = "card";
+      box.innerHTML = '<div class="top"><span class="muted"></span><div></div></div><div class="preview"></div>';
+      box.querySelector(".muted").textContent = (index + 1) + (card.isOmitted ? " · omitted" : "");
+      box.querySelector(".preview").innerHTML = toEditorHtml(card.content) || "<p class='muted'>Empty</p>";
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "quiet small";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", function () { openCard(kind, card); });
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "warn small";
+      del.textContent = "Delete";
+      del.addEventListener("click", function () { removeCard(kind, card.id); });
+      var actions = box.querySelector(".top > div");
+      actions.appendChild(edit);
+      actions.appendChild(document.createTextNode(" "));
+      actions.appendChild(del);
+      list.appendChild(box);
+    });
+  }
+
+  var saveTimer = null;
+  var saving = false;
+  var saveAgain = false;
+  var reloadNext = false;
+  var dirty = false;
+  var quietFill = false;
+
+  function paintSave() {
+    var top = document.getElementById("saveBtn");
+    if (top && !top.hidden) top.textContent = dirty ? "Save changes" : "Save file";
+    Array.prototype.forEach.call(document.querySelectorAll("#saveBtn, .save-tab"), function (button) {
+      if (dirty) button.classList.add("dirty");
+      else button.classList.remove("dirty");
+    });
+  }
+
+  function markDirty() {
+    if (quietFill || !model) return;
+    dirty = true;
+    paintSave();
+    if (saving) { saveAgain = true; return; }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { persist(false); }, 2000);
+  }
+
+  function showModel(msg) {
+    quietFill = true;
+    clearTimeout(saveTimer);
+    saveAgain = false;
+    model = {
+      fileNo: msg.fileNo,
+      transaction: msg.transaction || {},
+      properties: msg.properties || [],
+      requirements: msg.requirements || [],
+      exceptions: msg.exceptions || []
+    };
+    document.getElementById("workspace").hidden = false;
+    document.getElementById("saveBtn").hidden = false;
+    document.getElementById("fileNo").value = msg.fileNo;
+    fillTransaction(model.transaction);
+    drawProperties();
+    drawCards("req");
+    drawCards("exc");
+    document.getElementById("counts").textContent =
+      model.properties.length + " properties · " +
+      model.requirements.length + " requirements · " +
+      model.exceptions.length + " exceptions";
+    closeProperty();
+    closeCard();
+    quietFill = false;
+    dirty = false;
+    paintSave();
+  }
+
+  function clearWorkspace() {
+    clearTimeout(saveTimer);
+    dirty = false;
+    model = null;
+    document.getElementById("workspace").hidden = true;
+    document.getElementById("saveBtn").hidden = true;
+    paintSave();
+  }
+
+  var suggested = { page: "", db: "" };
+
+  function refreshPaths() {
+    return ask({ op: "paths" }).then(function (msg) {
+      if (!msg || !msg.ok) return;
+      suggested.page = msg.networkPage || "";
+      suggested.db = msg.networkDb || "";
+      document.getElementById("pagePath").value = msg.page || "";
+      document.getElementById("dbPath").value = msg.db || "";
+      var state = (msg.page || msg.db) ? "Using the selected files." : "Using the files next to this document.";
+      if (msg.pageMissing) state = "The selected page was not found, so this copy is showing.";
+      document.getElementById("locState").textContent = state;
+    }).catch(function () {});
+  }
+
+  function choosePaths(page, db) {
+    return ask({ op: "usePaths", page: page, db: db }).then(function (msg) {
+      if (!msg.ok) { setStatus(msg.message || "Could not use those files.", true); return; }
+      setStatus("Opening the selected page...", false);
+    }).catch(function (err) { setStatus(err.message, true); });
+  }
+
+  function load(fileNo) {
+    return ask({ op: "load", fileNo: fileNo || "" }).then(function (msg) {
+      refreshPaths();
+      if (!msg.ok) { setStatus(msg.message || "Load failed.", true); return; }
+      if (msg.db) document.getElementById("db").textContent = msg.db;
+      fillFiles(msg.files);
+      if (!msg.found) {
+        clearWorkspace();
+        setStatus(fileNo ? (msg.message || "No transaction with that file number.") : ((msg.files || []).length + " files."), !fileNo ? false : true);
+        return;
+      }
+      var tab = activeTab;
+      showModel(msg);
+      showTab(tab);
+      setStatus("Loaded " + msg.fileNo + ".", false);
+    }).catch(function (err) {
+      refreshPaths();
+      setStatus(err.message, true);
+    });
+  }
+
+  function txPayload() {
+    var body = { op: "saveTx", fileNo: model.fileNo };
+    body.description = document.getElementById("description").value;
+    body.status = document.getElementById("statusField").value;
+    Array.prototype.forEach.call(document.querySelectorAll("#panels [data-key]"), function (el) {
+      if (el.closest("#propForm")) return;
+      body[el.getAttribute("data-key")] = el.value;
+    });
+    body.legalDescription = document.getElementById("legalEditor").innerHTML;
+    body.hyperlinks = document.getElementById("linkEditor").innerHTML;
+    return body;
+  }
+
+  function openProperty(prop) {
+    var form = document.getElementById("propForm");
+    form.hidden = false;
+    form.dataset.id = prop ? String(prop.id) : "0";
+    document.getElementById("propTitle").textContent = prop ? "Edit property" : "New property";
+    PROP_FIELDS.forEach(function (field) {
+      var el = form.querySelector("[data-key='" + field.key + "']");
+      el.value = prop && prop[field.key] ? prop[field.key] : "";
+    });
+    showTab("property");
+  }
+
+  function closeProperty() {
+    var form = document.getElementById("propForm");
+    if (form) form.hidden = true;
+  }
+
+  function propertyPayload() {
+    var form = document.getElementById("propForm");
+    var body = { op: "propSave", id: Number(form.dataset.id || 0), fileNo: model.fileNo };
+    PROP_FIELDS.forEach(function (field) {
+      body[field.key] = form.querySelector("[data-key='" + field.key + "']").value;
+    });
+    return body;
+  }
+
+  function removeProperty(id) {
+    if (!window.confirm("Delete this property?")) return;
+    ask({ op: "propDelete", id: id }).then(afterWrite).catch(function (err) { setStatus(err.message, true); });
+  }
+
+  function openCard(kind, card) {
+    var form = document.getElementById("cardForm");
+    document.getElementById("card-host-" + kind).appendChild(form);
+    form.hidden = false;
+    form.dataset.kind = kind;
+    form.dataset.id = card ? String(card.id) : "0";
+    var list = kind === "req" ? model.requirements : model.exceptions;
+    form.dataset.order = card ? String(card.displayOrder || 0) : String(list.length);
+    document.getElementById("cardTitle").textContent = card
+      ? (kind === "req" ? "Edit requirement" : "Edit exception")
+      : (kind === "req" ? "New requirement" : "New exception");
+    document.getElementById("cardEditor").innerHTML = card ? (toEditorHtml(card.content) || "<p><br></p>") : "<p><br></p>";
+    showTab(kind === "req" ? "requirements" : "exceptions");
+  }
+
+  function closeCard() {
+    document.getElementById("cardForm").hidden = true;
+  }
+
+  function removeCard(kind, id) {
+    if (!window.confirm("Delete this card?")) return;
+    ask({ op: "cardDelete", kind: kind, id: id }).then(afterWrite).catch(function (err) { setStatus(err.message, true); });
+  }
+
+  function afterWrite(msg) {
+    if (!msg.ok) { setStatus(msg.message || "Save failed.", true); return; }
+    var fileNo = model.fileNo;
+    var tab = activeTab;
+    load(fileNo).then(function () { showTab(tab); setStatus("Saved.", false); });
+  }
+
+  function apply(cmd, value) {
+    var sel = document.getSelection();
+    if (savedRange) {
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    }
+    document.execCommand(cmd, false, value);
+    if (sel.rangeCount) savedRange = sel.getRangeAt(0).cloneRange();
+    markDirty();
+  }
+
+  document.addEventListener("selectionchange", function () {
+    var sel = document.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    var node = sel.anchorNode;
+    if (node && node.nodeType !== 1) node = node.parentElement;
+    if (node && node.closest && node.closest(".editor")) savedRange = sel.getRangeAt(0).cloneRange();
+  });
+
+  document.addEventListener("mousedown", function (event) {
+    if (event.target.closest && event.target.closest(".tools button")) event.preventDefault();
+  });
+
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest && event.target.closest(".tools button");
+    if (!button) return;
+    var cmd = button.getAttribute("data-cmd");
+    if (cmd === "createLink") {
+      var url = window.prompt("Link address", "https://");
+      if (url) apply("createLink", url);
+      return;
+    }
+    apply(cmd, null);
+  });
+
+  document.addEventListener("change", function (event) {
+    var cmd = event.target.getAttribute && event.target.getAttribute("data-cmd");
+    if (!cmd || cmd === "foreColor" || cmd === "hiliteColor") return;
+    apply(cmd, event.target.value);
+  });
+
+  document.addEventListener("input", function (event) {
+    var cmd = event.target.getAttribute && event.target.getAttribute("data-cmd");
+    if (cmd === "foreColor") apply("foreColor", event.target.value);
+    if (cmd === "hiliteColor") apply("hiliteColor", event.target.value);
+    var node = event.target;
+    if (!node || node.id === "fileNo" || (node.closest && node.closest(".tools"))) return;
+    if (node.closest && (node.closest("#workspace") || node.closest("#cardForm") || node.isContentEditable)) markDirty();
+  });
+
+  buildChrome();
+
+  document.getElementById("loadBtn").addEventListener("click", function () {
+    load(document.getElementById("fileNo").value.trim());
+  });
+  document.getElementById("browsePage").addEventListener("click", function () {
+    ask({ op: "browse", kind: "page" }).then(function (msg) {
+      if (msg && msg.path) document.getElementById("pagePath").value = msg.path;
+    }).catch(function (err) { setStatus(err.message, true); });
+  });
+  document.getElementById("browseDb").addEventListener("click", function () {
+    ask({ op: "browse", kind: "db" }).then(function (msg) {
+      if (msg && msg.path) document.getElementById("dbPath").value = msg.path;
+    }).catch(function (err) { setStatus(err.message, true); });
+  });
+  document.getElementById("useNetwork").addEventListener("click", function () {
+    var go = function () {
+      if (!suggested.page || !suggested.db) {
+        setStatus("The network location is not available from this page yet.", true);
+        return;
+      }
+      choosePaths(suggested.page, suggested.db);
+    };
+    if (suggested.page && suggested.db) { go(); return; }
+    refreshPaths().then(go);
+  });
+  document.getElementById("useLocal").addEventListener("click", function () {
+    ask({ op: "useLocal" }).then(function (msg) {
+      if (!msg.ok) { setStatus(msg.message || "Could not switch back.", true); return; }
+      setStatus("Opening the files on this computer...", false);
+    }).catch(function (err) { setStatus(err.message, true); });
+  });
+  document.getElementById("applyPaths").addEventListener("click", function () {
+    choosePaths(
+      document.getElementById("pagePath").value.trim(),
+      document.getElementById("dbPath").value.trim()
+    );
+  });
+  document.getElementById("fileNo").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") load(event.target.value.trim());
+  });
+  function saveCardStep() {
+    var form = document.getElementById("cardForm");
+    if (!form || form.hidden) return Promise.resolve({ ok: true });
+    return ask({
+      op: "cardSave",
+      kind: form.dataset.kind,
+      id: Number(form.dataset.id || 0),
+      displayOrder: Number(form.dataset.order || 0),
+      fileNo: model.fileNo,
+      content: document.getElementById("cardEditor").innerHTML
+    }).then(function (msg) {
+      if (msg.ok && msg.id) form.dataset.id = String(msg.id);
+      return msg;
+    });
+  }
+
+  function savePropertyStep() {
+    var form = document.getElementById("propForm");
+    var street = form && form.querySelector("[data-key='addressStreet']");
+    var addingBlank = form && !form.hidden && Number(form.dataset.id || 0) <= 0 && street && !street.value.trim();
+    if (!form || form.hidden || addingBlank) return Promise.resolve({ ok: true });
+    return ask(propertyPayload()).then(function (msg) {
+      if (msg.ok && msg.id) form.dataset.id = String(msg.id);
+      return msg;
+    });
+  }
+
+  function persist(reloadAfter) {
+    if (!model) return;
+    clearTimeout(saveTimer);
+    if (saving) {
+      saveAgain = true;
+      if (reloadAfter) reloadNext = true;
+      return;
+    }
+    saving = true;
+    setStatus("Saving...", false);
+    saveCardStep().then(function (msg) {
+      if (!msg.ok) return msg;
+      return savePropertyStep();
+    }).then(function (msg) {
+      if (!msg.ok) return msg;
+      return ask(txPayload());
+    }).then(function (msg) {
+      saving = false;
+      if (!msg || !msg.ok) {
+        setStatus((msg && msg.message) || "Save failed.", true);
+        return;
+      }
+      if (reloadAfter || reloadNext) {
+        reloadNext = false;
+        saveAgain = false;
+        var fileNo = model.fileNo;
+        var tab = activeTab;
+        load(fileNo).then(function () { showTab(tab); setStatus("Saved.", false); });
+        return;
+      }
+      if (saveAgain) {
+        saveAgain = false;
+        markDirty();
+        return;
+      }
+      dirty = false;
+      paintSave();
+      setStatus("Saved.", false);
+    }).catch(function (err) {
+      saving = false;
+      setStatus(err.message, true);
+    });
+  }
+
+  document.getElementById("saveBtn").addEventListener("click", function () { persist(true); });
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest && event.target.closest(".save-tab");
+    if (!button || !model) return;
+    var panel = button.closest(".panel");
+    var id = panel ? panel.dataset.panel : "";
+    if (id === "requirements" || id === "exceptions") {
+      var kind = id === "requirements" ? "req" : "exc";
+      var form = document.getElementById("cardForm");
+      if (form.hidden || form.dataset.kind !== kind) {
+        setStatus("Use Add or Edit, then Save.", true);
+        return;
+      }
+    }
+    persist(true);
+  });
+  document.getElementById("addProp").addEventListener("click", function () { openProperty(null); });
+  document.getElementById("propCancel").addEventListener("click", closeProperty);
+  document.getElementById("propSave").addEventListener("click", function () { persist(true); });
+  document.getElementById("cardCancel").addEventListener("click", closeCard);
+  document.getElementById("cardSave").addEventListener("click", function () { persist(true); });
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest && event.target.closest("[data-add-card]");
+    if (!button || !model) return;
+    openCard(button.getAttribute("data-add-card"), null);
+  });
+
+  var started = false;
+  function boot() {
+    if (started) return;
+    started = true;
+    load("");
+  }
+
+  if (host) {
+    host.addEventListener("message", function (event) {
+      var msg = JSON.parse(event.data);
+      if (msg.op === "ready") { boot(); return; }
+      if (wait) { var done = wait; wait = null; done(msg); }
+    });
+    // Ready arrives when the frame first opens, after Word is listening.
+    // A reload of this file does not get that message, so start on our own
+    // if it has not arrived. The delay leaves time for Word to attach.
+    setTimeout(boot, 500);
+  } else {
+    setStatus("Open this page from the Word document.", true);
+  }
+})();
+</script>
+</body>
+</html>
